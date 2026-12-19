@@ -103,7 +103,7 @@
       <select id="accessory">
         <option value="flower">お花</option>
         <option value="redBass">赤いベース</option>
-        <option value="whiteGuitar">白いギター</option>
+        <option value="whiteGuitar">青いギター</option>
         <option value="hammer">ぴこぴこハンマー</option>
         <option value="none">なし</option>
       </select></div>
@@ -178,7 +178,7 @@ const PRESETS = {
   'ひよこ': {...DEFAULTS, name:'ひよこ', species:'chick', face:'dot', accessory:'hammer',
     mainColor:'#ffe58a', subColor:'#fff6d8', accentColor:'#f28b82', patch:false, tail:false, belly:true},
   '猫': {...DEFAULTS, name:'猫', species:'cat', face:'smile', accessory:'whiteGuitar', pose:'down',
-    mainColor:'#fdfbf7', subColor:'#f7dc9f', accentColor:'#ffffff', patch:true, whiskers:true, belly:false},
+    mainColor:'#fdfbf7', subColor:'#f7dc9f', accentColor:'#4a90d9', patch:true, whiskers:true, belly:false},
   'クマ': {...DEFAULTS, name:'クマ', species:'bear', face:'dot', accessory:'flower',
     mainColor:'#d9b48f', subColor:'#fff3df', accentColor:'#f28bb4', patch:false, tail:false, belly:true},
   '羊': {...DEFAULTS, name:'羊', species:'sheep', face:'sleepy', accessory:'flower',
@@ -244,7 +244,7 @@ function build(){
     {color:c, roughness:0.88, metalness:0, flatShading:true});
   model = new THREE.Group();
   const add = (geo, color, x=0, y=0, z=0, rx=0, ry=0, rz=0) => {
-    const m = new THREE.Mesh(geo, mat(color));
+    const m = new THREE.Mesh(geo, typeof color === 'string' ? mat(color) : color);
     m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
     m.castShadow = true; model.add(m); return m;
   };
@@ -265,24 +265,57 @@ function build(){
     return m;
   };
 
+  // patterns are painted as a texture, never as thick geometry
+  const patternMat = (base, blobs) => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 256);
+    for (const b of blobs) {
+      ctx.fillStyle = b.color;
+      for (const du of [-1, 0, 1]) {
+        const cx = (b.u+du)*512, cy = b.v*256;
+        ctx.beginPath();
+        const n = 14;
+        for (let i = 0; i <= n; i++) {
+          const a = i/n*Math.PI*2;
+          const wob = b.oval ? 1 : 1 + 0.28*Math.sin(a*3 + (b.seed||0))
+                                   + 0.16*Math.sin(a*5 + (b.seed||0)*2);
+          const x = cx + Math.cos(a)*b.ru*512*wob;
+          const y = cy + Math.sin(a)*b.rv*256*wob;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    return new THREE.MeshStandardMaterial(
+      {map:tex, roughness:0.88, metalness:0, flatShading:true});
+  };
+
   const hs = s.headSize, bs = s.bodySize, es = s.earSize;
   const HC = {x:0, y:2.12, z:0}, HR = {x:1.12*hs, y:0.98*hs, z:0.88*hs};
   const faceZ = (x, y) => HR.z * Math.sqrt(Math.max(
     1-(x/HR.x)**2-((y-HC.y)/HR.y)**2, 0.01)) + 0.03;
 
-  // body (belly sunk deep into the torso so there is no ledge)
-  ellip(0.72*bs, 0.60*bs, 0.55*bs, s.mainColor, 0, 1.0, 0);
-  if (s.belly) ellip(0.44*bs, 0.48*bs, 0.36*bs, s.subColor, 0, 0.97, 0.20*bs);
+  // body: belly and spots are texture, not geometry
+  const bodyBlobs = [];
+  if (s.belly) bodyBlobs.push({u:0.25, v:0.62, ru:0.085, rv:0.26, color:s.subColor, oval:true});
+  if (s.patch && s.species === 'cow') bodyBlobs.push(
+    {u:0.12, v:0.34, ru:0.085, rv:0.20, color:'#3a3a40', seed:1.7},
+    {u:0.41, v:0.70, ru:0.070, rv:0.17, color:'#3a3a40', seed:4.1},
+    {u:0.72, v:0.42, ru:0.090, rv:0.22, color:'#3a3a40', seed:2.6});
+  if (s.patch && s.species === 'cat') bodyBlobs.push(
+    {u:0.43, v:0.46, ru:0.075, rv:0.20, color:s.subColor, seed:3.3});
+  ellip(0.72*bs, 0.60*bs, 0.55*bs,
+    bodyBlobs.length ? patternMat(s.mainColor, bodyBlobs) : s.mainColor, 0, 1.0, 0);
   if (s.species === 'sheep') { // wool bumps around the torso
     for (let i = 0; i < 10; i++) {
       const a = i/10*Math.PI*2;
       ellip(0.30, 0.28, 0.28, s.mainColor,
         Math.cos(a)*0.62*bs, 1.02+Math.sin(a)*0.42*bs, Math.sin(a*2)*0.18);
     }
-  }
-  if (s.patch && s.species === 'cow') {
-    ellip(0.34, 0.28, 0.30, '#3a3a40', -0.48*bs, 1.18, 0.30);
-    ellip(0.26, 0.34, 0.26, '#3a3a40', 0.55*bs, 0.82, 0.28);
   }
   for (const sx of [-1, 1]) {
     if (s.species === 'chick') {
@@ -318,11 +351,15 @@ function build(){
 
   // head: one smooth shape, no jaw step
   const headColor = s.species === 'sheep' ? s.subColor : s.mainColor;
-  ellip(HR.x, HR.y, HR.z, headColor, HC.x, HC.y, HC.z);
-  if (s.patch && s.species === 'cat')
-    ellip(0.56*hs, 0.50*hs, 0.62*hs, s.subColor, 0.50*hs, 2.66, -0.30);
-  if (s.patch && s.species === 'cow')
-    ellip(0.42*hs, 0.40*hs, 0.50*hs, '#3a3a40', -0.58*hs, 2.62, -0.28);
+  const headBlobs = [];
+  if (s.patch && s.species === 'cat') headBlobs.push(
+    {u:0.375, v:0.15, ru:0.105, rv:0.26, color:s.subColor, seed:2.2});
+  if (s.patch && s.species === 'cow') headBlobs.push(
+    {u:0.115, v:0.17, ru:0.095, rv:0.24, color:'#3a3a40', seed:5.0},
+    {u:0.45, v:0.34, ru:0.055, rv:0.14, color:'#3a3a40', seed:1.1});
+  ellip(HR.x, HR.y, HR.z,
+    headBlobs.length ? patternMat(headColor, headBlobs) : headColor,
+    HC.x, HC.y, HC.z);
 
   // muzzle / snout, sunk in so the face stays smooth
   let muzzle = null;
@@ -481,7 +518,7 @@ function build(){
   }
   if (s.accessory === 'redBass' || s.accessory === 'whiteGuitar') {
     const bass = s.accessory === 'redBass';
-    const bodyColor = bass ? '#e5484d' : '#ffffff';
+    const bodyColor = bass ? '#e5484d' : '#4a90d9';
     const shape = new THREE.Shape();
     const bp = bass
       ? [[-0.95,.28],[-.45,.52],[.28,.42],[.55,.05],[.28,-.38],[-.18,-.72],[-.62,-.42],[-.92,-.05]]
