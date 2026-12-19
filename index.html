@@ -6,42 +6,41 @@
 <title>ローポリ工房｜ローポリモデルメーカー</title>
 <meta name="description" content="ブラウザでローポリのキャラクターモデルを作って、GLB・OBJ・PNGで保存できるサイト。">
 <style>
-  :root{
-    --ink:#2f3a34; --muted:#718078; --mint:#8fd694; --mint-d:#4f9450;
-    --cream:#fff8ec; --panel:#ffffff; --line:#e3eee4; --pink:#ffb9c4;
-    --radius:20px;
-  }
+  :root{--ink:#2f3a34;--muted:#718078;--mint:#8fd694;--mint-d:#4f9450;
+    --cream:#fff8ec;--panel:#fff;--line:#e3eee4}
   *{box-sizing:border-box}
   body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
     background:linear-gradient(160deg,#eef9ee,#fff8ec 60%,#fdf1f3);color:var(--ink)}
-  header{padding:20px 22px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;max-width:1280px;margin:0 auto}
+  header{padding:20px 22px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;
+    justify-content:space-between;max-width:1280px;margin:0 auto}
   h1{margin:0;font-size:30px;letter-spacing:.04em}
   h1 .leaf{color:var(--mint-d)}
   .sub{color:var(--muted);font-size:14px;margin-top:4px}
-  main{max-width:1280px;margin:0 auto;padding:14px 18px 34px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px}
+  main{max-width:1280px;margin:0 auto;padding:14px 18px 34px;display:grid;
+    grid-template-columns:minmax(0,1fr) 370px;gap:18px}
   @media(max-width:900px){main{grid-template-columns:1fr}}
   .stage{background:var(--panel);border:2px solid var(--line);border-radius:26px;overflow:hidden;
     box-shadow:0 14px 34px rgba(79,148,80,.12);position:relative;min-height:520px}
-  #view{width:100%;height:min(72vh,680px);display:block;touch-action:none;cursor:grab}
+  #view{width:100%;height:min(74vh,700px);display:block;touch-action:none;cursor:grab}
   #view:active{cursor:grabbing}
-  .stagebar{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .chip{background:rgba(255,255,255,.9);border:1.5px solid var(--line);border-radius:999px;
+  .stagebar{position:absolute;left:14px;right:14px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:999px;
     padding:6px 12px;font-size:13px;color:var(--muted)}
   .panel{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:18px;
     box-shadow:0 14px 34px rgba(79,148,80,.10)}
   .panel h2{font-size:15px;margin:18px 0 10px;color:var(--mint-d);letter-spacing:.08em}
   .panel h2:first-child{margin-top:0}
-  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   button{font:inherit;border:2px solid var(--line);background:var(--cream);color:var(--ink);
-    border-radius:14px;padding:9px 8px;cursor:pointer;font-size:14px;transition:.15s}
+    border-radius:14px;padding:9px 6px;cursor:pointer;font-size:14px;transition:.15s}
   button:hover{border-color:var(--mint);transform:translateY(-1px)}
   button.primary{background:var(--mint);border-color:var(--mint-d);color:#173d1a;font-weight:700}
   .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;font-size:14px}
-  .row label{flex:0 0 118px;color:var(--muted)}
+  .row label{flex:0 0 122px;color:var(--muted)}
   select{font:inherit;flex:1;border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;color:var(--ink)}
-  input[type=range]{flex:1;accent-color:var(--mint-d)}
+  input[type=range]{flex:1;accent-color:var(--mint-d);min-width:0}
   input[type=color]{width:52px;height:36px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:2px;cursor:pointer}
-  .val{flex:0 0 38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .val{flex:0 0 42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
   .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .toggles label{display:flex;gap:7px;align-items:center;background:var(--cream);border:2px solid var(--line);
     border-radius:12px;padding:8px 10px;font-size:14px;cursor:pointer}
@@ -51,7 +50,8 @@
   .note{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:12px}
   footer{max-width:1280px;margin:0 auto;padding:0 22px 30px;color:var(--muted);font-size:13px}
   #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
-    background:#2f3a34;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;pointer-events:none;transition:.25s;z-index:9}
+    background:#2f3a34;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;
+    pointer-events:none;transition:.25s;z-index:9}
   #toast.show{opacity:1;transform:translateX(-50%)}
 </style>
 <script type="importmap">
@@ -65,7 +65,7 @@
 <header>
   <div>
     <h1><span class="leaf">🍀</span> ローポリ工房</h1>
-    <div class="sub">パーツと色を選ぶだけで、ローポリの子が作れるよ。回して眺めて、GLBで持ち帰ってね。</div>
+    <div class="sub">牛・ひよこ・猫・クマ・羊・ヤギ・恐竜。顔パーツも自由に動かして、GLBで持ち帰ってね。</div>
   </div>
   <button id="randomBtn" class="primary">🎲 ランダムに作る</button>
 </header>
@@ -76,7 +76,7 @@
     <div class="stagebar">
       <span class="chip">ドラッグで回転 ／ ホイールで拡大</span>
       <span class="chip" id="triChip">三角形 0</span>
-      <span class="chip" id="nameChip">クローバーカエル</span>
+      <span class="chip" id="nameChip">牛</span>
     </div>
   </section>
 
@@ -87,8 +87,10 @@
     <h2>かたち</h2>
     <div class="row"><label>種類</label>
       <select id="species">
-        <option value="frog">カエル</option><option value="cat">ねこ</option>
-        <option value="bear">くま</option><option value="rabbit">うさぎ</option>
+        <option value="cow">牛</option><option value="chick">ひよこ</option>
+        <option value="cat">猫</option><option value="bear">クマ</option>
+        <option value="sheep">羊</option><option value="goat">ヤギ</option>
+        <option value="dino">恐竜</option>
       </select></div>
     <div class="row"><label>顔</label>
       <select id="face">
@@ -97,12 +99,12 @@
         <option value="sleepy">閉じた線の目 ＋ ω口</option>
         <option value="cry">&gt; &lt; ＋ 泣き顔</option>
       </select></div>
-    <div class="row"><label>小物</label>
+    <div class="row"><label>持ち物</label>
       <select id="accessory">
-        <option value="cloverBig">大きなクローバー</option>
-        <option value="cloverSmall">小さいクローバー</option>
-        <option value="guitar">ギター＋ヘッドホン</option>
-        <option value="collar">首輪</option><option value="beanie">ニット帽</option>
+        <option value="flower">お花</option>
+        <option value="redBass">赤いベース</option>
+        <option value="whiteGuitar">白いギター</option>
+        <option value="hammer">ぴこぴこハンマー</option>
         <option value="none">なし</option>
       </select></div>
     <div class="row"><label>ポーズ</label>
@@ -111,22 +113,30 @@
         <option value="oneUp">片手あげる</option>
       </select></div>
 
+    <h2>顔パーツを動かす</h2>
+    <div class="row"><label>目の間隔</label><input type="range" id="eyeGap" min="0.55" max="1.55" step="0.01"><span class="val" id="eyeGapVal"></span></div>
+    <div class="row"><label>目の高さ</label><input type="range" id="eyeY" min="-0.38" max="0.38" step="0.01"><span class="val" id="eyeYVal"></span></div>
+    <div class="row"><label>目の大きさ</label><input type="range" id="eyeSize" min="0.55" max="1.8" step="0.01"><span class="val" id="eyeSizeVal"></span></div>
+    <div class="row"><label>口の高さ</label><input type="range" id="mouthY" min="-0.38" max="0.38" step="0.01"><span class="val" id="mouthYVal"></span></div>
+    <div class="row"><label>口の大きさ</label><input type="range" id="mouthSize" min="0.55" max="1.9" step="0.01"><span class="val" id="mouthSizeVal"></span></div>
+    <div class="row"><button id="faceReset" style="flex:1">顔の位置を戻す</button></div>
+
     <h2>いろ</h2>
     <div class="row"><label>体の色</label><input type="color" id="mainColor"></div>
-    <div class="row"><label>お腹・ぶち</label><input type="color" id="subColor"></div>
-    <div class="row"><label>小物の色</label><input type="color" id="accentColor"></div>
+    <div class="row"><label>お腹・口まわり</label><input type="color" id="subColor"></div>
+    <div class="row"><label>持ち物の色</label><input type="color" id="accentColor"></div>
     <div class="row"><label>背景</label><input type="color" id="bgColor"></div>
 
     <h2>大きさ・ポリゴン</h2>
     <div class="row"><label>頭の大きさ</label><input type="range" id="headSize" min="0.85" max="1.25" step="0.01"><span class="val" id="headSizeVal"></span></div>
     <div class="row"><label>体の大きさ</label><input type="range" id="bodySize" min="0.8" max="1.2" step="0.01"><span class="val" id="bodySizeVal"></span></div>
-    <div class="row"><label>耳の大きさ</label><input type="range" id="earSize" min="0.7" max="1.45" step="0.01"><span class="val" id="earSizeVal"></span></div>
+    <div class="row"><label>耳・角の大きさ</label><input type="range" id="earSize" min="0.7" max="1.45" step="0.01"><span class="val" id="earSizeVal"></span></div>
     <div class="row"><label>ポリゴン数</label><input type="range" id="poly" min="6" max="24" step="2"><span class="val" id="polyVal"></span></div>
     <div class="row"><label>体の傾き</label><input type="range" id="tilt" min="-30" max="30" step="1"><span class="val" id="tiltVal"></span></div>
 
     <h2>オプション</h2>
     <div class="toggles">
-      <label><input type="checkbox" id="belly"> 白いお腹</label>
+      <label><input type="checkbox" id="belly"> お腹の色</label>
       <label><input type="checkbox" id="patch"> ぶち模様</label>
       <label><input type="checkbox" id="whiskers"> ひげ</label>
       <label><input type="checkbox" id="tail"> しっぽ</label>
@@ -143,7 +153,7 @@
     <div class="row" style="margin-top:10px">
       <button id="shareBtn" style="flex:1">🔗 この子のリンクをコピー</button>
     </div>
-    <p class="note">GLBはBlenderやUnity、3Dビューアでそのまま開けます。作ったモデルは自由に使ってね。ほっぺの盛り上がりは、最初から付けていません。</p>
+    <p class="note">GLBはBlenderやUnity、3Dビューアでそのまま開けます。作ったモデルは自由に使ってね。顔の段差とほっぺの盛り上がりは付けていません。</p>
   </aside>
 </main>
 <footer>ローポリ工房 — ブラウザだけで動く、小さなモデルメーカー。</footer>
@@ -157,29 +167,37 @@ import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 
 const $ = id => document.getElementById(id);
 const DEFAULTS = {
-  name:'クローバーカエル', species:'frog', face:'smile', accessory:'cloverBig',
-  pose:'down', mainColor:'#a9dfb2', subColor:'#ffffff', accentColor:'#5da356',
-  bgColor:'#f4fbf0', headSize:1.05, bodySize:1, earSize:1, poly:16, tilt:0,
-  belly:false, patch:false, whiskers:false, tail:false, blush:false, spin:false
+  name:'牛', species:'cow', face:'dot', accessory:'flower', pose:'oneUp',
+  mainColor:'#fdfbf7', subColor:'#f6c6d8', accentColor:'#f28bb4', bgColor:'#f4fbf0',
+  headSize:1.05, bodySize:1, earSize:1, poly:16, tilt:0,
+  eyeGap:1, eyeY:0, eyeSize:1, mouthY:0, mouthSize:1,
+  belly:false, patch:true, whiskers:false, tail:true, blush:false, spin:false
 };
 const PRESETS = {
-  'カエル': {...DEFAULTS},
-  '水色ねこ': {...DEFAULTS, name:'水色ねこ', species:'cat', accessory:'collar', pose:'up',
-    mainColor:'#9fd3f2', accentColor:'#b07a72', belly:true, whiskers:false, tail:true},
-  'ギターねこ': {...DEFAULTS, name:'ギターねこ', species:'cat', face:'dot', accessory:'guitar',
-    mainColor:'#fdfbf7', subColor:'#f7dc9f', accentColor:'#8fd694', patch:true, whiskers:true, tail:true},
-  'クローバーねこ': {...DEFAULTS, name:'クローバーねこ', species:'cat', face:'sleepy',
-    accessory:'cloverSmall', pose:'oneUp', mainColor:'#fdfbf7', subColor:'#f7dc9f',
-    patch:true, whiskers:true, tilt:16},
-  'くま': {...DEFAULTS, name:'くま', species:'bear', accessory:'none',
-    mainColor:'#d9b48f', subColor:'#fff3df', belly:true},
-  'うさぎ': {...DEFAULTS, name:'うさぎ', species:'rabbit', accessory:'cloverSmall', pose:'oneUp',
-    mainColor:'#f6e8f2', subColor:'#ffffff', belly:true, earSize:1.15}
+  '牛': {...DEFAULTS},
+  'ひよこ': {...DEFAULTS, name:'ひよこ', species:'chick', face:'dot', accessory:'hammer',
+    mainColor:'#ffe58a', subColor:'#fff6d8', accentColor:'#f28b82', patch:false, tail:false, belly:true},
+  '猫': {...DEFAULTS, name:'猫', species:'cat', face:'smile', accessory:'whiteGuitar', pose:'down',
+    mainColor:'#fdfbf7', subColor:'#f7dc9f', accentColor:'#ffffff', patch:true, whiskers:true, belly:false},
+  'クマ': {...DEFAULTS, name:'クマ', species:'bear', face:'dot', accessory:'flower',
+    mainColor:'#d9b48f', subColor:'#fff3df', accentColor:'#f28bb4', patch:false, tail:false, belly:true},
+  '羊': {...DEFAULTS, name:'羊', species:'sheep', face:'sleepy', accessory:'flower',
+    mainColor:'#fff6e8', subColor:'#e8c39a', accentColor:'#f6a8c1', patch:false, tail:false, belly:false},
+  'ヤギ': {...DEFAULTS, name:'ヤギ', species:'goat', face:'dot', accessory:'hammer',
+    mainColor:'#f2efe9', subColor:'#e3dccf', accentColor:'#f2c14e', patch:false, tail:true, belly:false},
+  '恐竜': {...DEFAULTS, name:'恐竜', species:'dino', face:'smile', accessory:'redBass', pose:'down',
+    mainColor:'#8fd694', subColor:'#fff3d6', accentColor:'#e5484d', patch:false, tail:true, belly:true}
 };
+function normalize(s){
+  if (!['cow','chick','cat','bear','sheep','goat','dino'].includes(s.species)) s.species = 'cat';
+  if (!['flower','redBass','whiteGuitar','hammer','none'].includes(s.accessory)) s.accessory = 'flower';
+  return s;
+}
 let state = {...DEFAULTS};
 try {
   if (location.hash.length > 2)
-    state = {...DEFAULTS, ...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))};
+    state = normalize({...DEFAULTS,
+      ...JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))});
 } catch(e) {}
 
 // ---------- three setup ----------
@@ -191,7 +209,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 camera.position.set(0.6, 2.3, 7.6);
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(-0.2, 1.65, 0);
+controls.target.set(-0.1, 1.65, 0);
 controls.enableDamping = true;
 controls.minDistance = 3.5; controls.maxDistance = 14;
 controls.maxPolarAngle = Math.PI * 0.62;
@@ -200,13 +218,11 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.9);
 sun.position.set(-3, 6, 4); sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
-const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(3.1, 40),
+const ground = new THREE.Mesh(new THREE.CircleGeometry(3.1, 40),
   new THREE.ShadowMaterial({opacity:0.16}));
 ground.rotation.x = -Math.PI/2; ground.position.y = 0.001;
 ground.receiveShadow = true;
 scene.add(ground);
-
 function resize(){
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
@@ -239,43 +255,97 @@ function build(){
   const tube = (pts, r, color) => add(
     new THREE.TubeGeometry(new THREE.CatmullRomCurve3(
       pts.map(p => new THREE.Vector3(...p))), 20, r, 7), color);
+  const cylBetween = (a, b, r, color) => {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
+    const len = va.distanceTo(vb);
+    const m = add(new THREE.CylinderGeometry(r, r, len, Math.max(6, seg>>1)), color);
+    m.position.copy(va).add(vb).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+      vb.clone().sub(va).normalize());
+    return m;
+  };
 
-  const hs = s.headSize, bs = s.bodySize;
+  const hs = s.headSize, bs = s.bodySize, es = s.earSize;
   const HC = {x:0, y:2.12, z:0}, HR = {x:1.12*hs, y:0.98*hs, z:0.88*hs};
   const faceZ = (x, y) => HR.z * Math.sqrt(Math.max(
-    1-(x/HR.x)**2-((y-HC.y)/HR.y)**2, 0.01)) + 0.035;
+    1-(x/HR.x)**2-((y-HC.y)/HR.y)**2, 0.01)) + 0.03;
 
-  // body
+  // body (belly sunk deep into the torso so there is no ledge)
   ellip(0.72*bs, 0.60*bs, 0.55*bs, s.mainColor, 0, 1.0, 0);
-  if (s.belly) ellip(0.42*bs, 0.47*bs, 0.30*bs, s.subColor, 0, 0.97, 0.33*bs);
-  for (const sx of [-1, 1]) {
-    ellip(0.30*bs, 0.25*bs, 0.36*bs, s.mainColor, sx*0.39*bs, 0.24, 0.26);
-    const up = s.pose === 'up' || (s.pose === 'oneUp' && sx > 0);
-    if (up) {
-      ellip(0.19, 0.55, 0.19, s.mainColor, sx*0.90, 1.58, 0.22, sx*-0.72);
-      ellip(0.21, 0.22, 0.21, s.belly ? s.subColor : s.mainColor, sx*1.28, 2.0, 0.26);
-    } else {
-      ellip(0.23, 0.46, 0.23, s.mainColor, sx*0.80*bs, 1.02, 0.10, sx*0.62);
+  if (s.belly) ellip(0.44*bs, 0.48*bs, 0.36*bs, s.subColor, 0, 0.97, 0.20*bs);
+  if (s.species === 'sheep') { // wool bumps around the torso
+    for (let i = 0; i < 10; i++) {
+      const a = i/10*Math.PI*2;
+      ellip(0.30, 0.28, 0.28, s.mainColor,
+        Math.cos(a)*0.62*bs, 1.02+Math.sin(a)*0.42*bs, Math.sin(a*2)*0.18);
     }
   }
+  if (s.patch && s.species === 'cow') {
+    ellip(0.34, 0.28, 0.30, '#3a3a40', -0.48*bs, 1.18, 0.30);
+    ellip(0.26, 0.34, 0.26, '#3a3a40', 0.55*bs, 0.82, 0.28);
+  }
+  for (const sx of [-1, 1]) {
+    if (s.species === 'chick') {
+      const foot = ellip(0.26, 0.09, 0.34, '#f59e4c', sx*0.34, 0.12, 0.34);
+      foot.scale.y = 0.09;
+    } else if (s.species === 'sheep' || s.species === 'goat') {
+      ellip(0.20*bs, 0.30*bs, 0.24*bs, s.subColor, sx*0.36*bs, 0.28, 0.22);
+    } else {
+      ellip(0.30*bs, 0.25*bs, 0.36*bs, s.mainColor, sx*0.39*bs, 0.24, 0.26);
+    }
+    const up = s.pose === 'up' || (s.pose === 'oneUp' && sx > 0);
+    const armColor = s.species === 'chick' ? '#f7d774' : s.mainColor;
+    if (up) {
+      ellip(0.19, 0.55, 0.19, armColor, sx*0.90, 1.58, 0.22, sx*-0.72);
+      ellip(0.21, 0.22, 0.21, s.belly ? s.subColor : armColor, sx*1.28, 2.0, 0.26);
+    } else {
+      ellip(0.23, 0.46, 0.23, armColor, sx*0.80*bs, 1.02, 0.10, sx*0.62);
+    }
+  }
+  // tails
   if (s.tail && s.species === 'cat') {
     tube([[0.5,0.7,-0.38],[0.92,0.52,-0.56],[1.14,0.92,-0.5]], 0.13, s.mainColor);
     ellip(0.15, 0.17, 0.15, s.subColor, 1.15, 0.98, -0.5);
   }
+  if (s.tail && (s.species === 'cow' || s.species === 'goat')) {
+    tube([[0.45,1.25,-0.42],[0.78,0.95,-0.55],[0.82,0.55,-0.5]], 0.07, s.mainColor);
+    ellip(0.13, 0.20, 0.13, s.species === 'cow' ? '#3a3a40' : s.subColor, 0.82, 0.42, -0.5);
+  }
+  if (s.tail && s.species === 'dino') {
+    tube([[0.3,0.75,-0.45],[0.95,0.55,-0.62],[1.45,0.72,-0.55]], 0.24, s.mainColor);
+    ellip(0.16, 0.16, 0.16, s.mainColor, 1.52, 0.74, -0.55);
+  }
 
-  // head
-  ellip(HR.x, HR.y, HR.z, s.mainColor, HC.x, HC.y, HC.z);
-  if (s.species === 'frog')
-    ellip(1.04*hs, 0.60*hs, 0.76*hs, s.mainColor, 0, 1.74, 0.08);
-  if (s.patch)
-    ellip(0.58*hs, 0.56*hs, 0.70*hs, s.subColor, 0.46*hs, 2.80, -0.22);
+  // head: one smooth shape, no jaw step
+  const headColor = s.species === 'sheep' ? s.subColor : s.mainColor;
+  ellip(HR.x, HR.y, HR.z, headColor, HC.x, HC.y, HC.z);
+  if (s.patch && s.species === 'cat')
+    ellip(0.56*hs, 0.50*hs, 0.62*hs, s.subColor, 0.50*hs, 2.66, -0.30);
+  if (s.patch && s.species === 'cow')
+    ellip(0.42*hs, 0.40*hs, 0.50*hs, '#3a3a40', -0.58*hs, 2.62, -0.28);
 
-  // ears / eye bumps
-  const es = s.earSize;
+  // muzzle / snout, sunk in so the face stays smooth
+  let muzzle = null;
+  if (s.species === 'cow') muzzle = {x:0, y:1.84, z:0.46, rx:0.54, ry:0.36, rz:0.40, c:s.subColor};
+  if (s.species === 'goat') muzzle = {x:0, y:1.86, z:0.46, rx:0.44, ry:0.32, rz:0.40, c:s.subColor};
+  if (s.species === 'dino') muzzle = {x:0, y:1.94, z:0.42, rx:0.60, ry:0.38, rz:0.46, c:s.mainColor};
+  if (s.species === 'bear') muzzle = {x:0, y:1.90, z:0.48, rx:0.42, ry:0.32, rz:0.38, c:s.subColor};
+  if (muzzle) {
+    ellip(muzzle.rx, muzzle.ry, muzzle.rz, muzzle.c, muzzle.x, muzzle.y, muzzle.z);
+    if (s.species === 'cow' || s.species === 'dino')
+      for (const sx of [-1, 1])
+        ellip(0.055, 0.07, 0.04, '#8a5a66', sx*0.20, muzzle.y+0.10, muzzle.z+muzzle.rz-0.04);
+    if (s.species === 'bear')
+      ellip(0.11, 0.08, 0.06, BLACK, 0, 2.02, muzzle.z+muzzle.rz-0.02);
+  }
+  const mouthZ = muzzle
+    ? (x, y) => muzzle.z + muzzle.rz*Math.sqrt(Math.max(
+        1-(x/muzzle.rx)**2-((y-muzzle.y)/muzzle.ry)**2, 0.01)) + 0.03
+    : faceZ;
+
+  // ears, horns, wool, spikes
   for (const sx of [-1, 1]) {
-    if (s.species === 'frog') {
-      ellip(0.43*hs, 0.37*hs, 0.39*hs, s.mainColor, sx*0.57*hs, 2.76, 0.02);
-    } else if (s.species === 'cat') {
+    if (s.species === 'cat') {
       const earColor = (s.patch && sx > 0) ? s.subColor : s.mainColor;
       const ear = add(new THREE.ConeGeometry(0.40*es, 0.74*es, Math.max(5, seg>>1)),
         earColor, sx*0.68*hs, 2.12+0.86*hs, 0.10, 0, 0, sx*-0.24);
@@ -286,13 +356,47 @@ function build(){
     } else if (s.species === 'bear') {
       ellip(0.34*es, 0.34*es, 0.26*es, s.mainColor, sx*0.80*hs, 2.12+0.76*hs, 0);
       ellip(0.18*es, 0.18*es, 0.12*es, s.subColor, sx*0.80*hs, 2.12+0.76*hs, 0.20);
-    } else if (s.species === 'rabbit') {
-      ellip(0.24*es, 0.74*es, 0.16*es, s.mainColor, sx*0.42*hs, 2.12+1.25*hs, 0, sx*-0.16);
-      ellip(0.13*es, 0.52*es, 0.08*es, '#ffc2cc', sx*0.44*hs, 2.12+1.22*hs, 0.13, sx*-0.16);
+    } else if (s.species === 'cow') {
+      ellip(0.36*es, 0.20*es, 0.16*es, s.mainColor, sx*1.06*hs, 2.42, 0.02, sx*0.35);
+      ellip(0.24*es, 0.12*es, 0.09*es, '#f6c6d8', sx*1.08*hs, 2.42, 0.14, sx*0.35);
+      const horn = add(new THREE.ConeGeometry(0.13*es, 0.42*es, Math.max(5, seg>>1)),
+        '#f3e2c7', sx*0.52*hs, 2.12+0.98*hs, 0, 0, 0, sx*-0.55);
+      horn.scale.z = 0.8;
+    } else if (s.species === 'goat') {
+      ellip(0.34*es, 0.18*es, 0.15*es, s.mainColor, sx*1.02*hs, 2.34, 0.02, sx*0.75);
+      tube([[sx*0.42*hs, 2.12+0.88*hs, -0.05],
+            [sx*0.58*hs, 2.12+1.28*hs, -0.28],
+            [sx*0.50*hs, 2.12+1.52*hs, -0.55]], 0.10*es, '#e8dcc4');
+    } else if (s.species === 'sheep') {
+      ellip(0.34*es, 0.18*es, 0.15*es, s.subColor, sx*1.02*hs, 2.36, 0.06, sx*0.55);
+    }
+  }
+  if (s.species === 'sheep') { // wool cap, kept off the face
+    const spots = [[0,3.02,-0.1,.42],[-0.5,2.92,-0.12,.36],[0.5,2.92,-0.12,.36],
+      [-0.85,2.66,-0.2,.34],[0.85,2.66,-0.2,.34],[-0.28,3.14,-0.3,.34],
+      [0.28,3.14,-0.3,.34],[0,2.86,-0.55,.4],[-0.62,2.5,-0.42,.32],[0.62,2.5,-0.42,.32]];
+    for (const [x, y, z, r] of spots) ellip(r, r*0.92, r, s.mainColor, x*hs, y, z);
+  }
+  if (s.species === 'chick') { // head tuft
+    for (const [dx, rz] of [[-0.18,0.5],[0,0],[0.18,-0.5]])
+      ellip(0.11, 0.30*es, 0.11, s.mainColor, dx, 2.12+1.08*hs, 0, rz);
+  }
+  if (s.species === 'goat') { // beard
+    const beard = add(new THREE.ConeGeometry(0.20, 0.52, Math.max(5, seg>>1)),
+      s.subColor, 0, 1.42, 0.52, Math.PI, 0, 0);
+    beard.scale.z = 0.7;
+  }
+  if (s.species === 'dino') { // back spikes
+    const spikes = [[0,3.14,-0.18,.30],[0,2.92,-0.62,.34],[0,2.42,-0.82,.36],
+      [0,1.86,-0.72,.34],[0,1.34,-0.66,.30],[0,0.92,-0.72,.26]];
+    for (const [x, y, z, r] of spikes) {
+      const spike = add(new THREE.ConeGeometry(r*0.72, r*1.7, Math.max(5, seg>>1)),
+        '#5da356', x, y, z, -0.35, 0, 0);
+      spike.scale.x = 0.55;
     }
   }
 
-  // face
+  // face parts, freely movable by sliders; mouth sits a little higher
   const arc = (cx, cy, r, a0, a1, squash=0.78, rad=0.038, zFn=faceZ) => {
     const pts = [];
     for (let i = 0; i <= 14; i++) {
@@ -302,114 +406,113 @@ function build(){
     }
     tube(pts, rad, BLACK);
   };
-  const wMouth = (cy=1.94, r=0.17) => {
-    arc(-r*0.92, cy, r, Math.PI*1.08, Math.PI*1.92);
-    arc( r*0.92, cy, r, Math.PI*1.08, Math.PI*1.92);
+  const eyeX = 0.45*hs*s.eyeGap, eyeY = 2.30 + s.eyeY, eS = s.eyeSize;
+  const mouthBase = s.species === 'cow' ? 1.88 : s.species === 'goat' ? 1.90
+    : s.species === 'dino' ? 1.98 : s.species === 'bear' ? 1.92 : 2.04;
+  const mouthY = mouthBase + s.mouthY, mS = s.mouthSize;
+  const wMouth = (r=0.17) => {
+    arc(-r*mS*0.92, mouthY, r*mS, Math.PI*1.08, Math.PI*1.92, 0.78, 0.038, mouthZ);
+    arc( r*mS*0.92, mouthY, r*mS, Math.PI*1.08, Math.PI*1.92, 0.78, 0.038, mouthZ);
   };
-  const eyeY = s.species === 'frog' ? 2.68 : 2.26;
-  const eyeX = (s.species === 'frog' ? 0.57 : 0.45) * hs;
   if (s.face === 'smile') {
     for (const sx of [-1, 1])
-      arc(sx*eyeX, eyeY, 0.22, Math.PI*0.10, Math.PI*0.90, 0.82, 0.040);
-    wMouth(s.species === 'frog' ? 2.02 : 1.94, s.species === 'frog' ? 0.25 : 0.17);
+      arc(sx*eyeX, eyeY, 0.22*eS, Math.PI*0.10, Math.PI*0.90, 0.82, 0.040);
+    if (s.species !== 'chick') wMouth();
   } else if (s.face === 'dot') {
     for (const sx of [-1, 1])
-      ellip(0.075, 0.085, 0.05, BLACK, sx*eyeX, eyeY, faceZ(sx*eyeX, eyeY)-0.02);
-    wMouth();
+      ellip(0.075*eS, 0.085*eS, 0.05, BLACK, sx*eyeX, eyeY, faceZ(sx*eyeX, eyeY)-0.02);
+    if (s.species !== 'chick') wMouth();
   } else if (s.face === 'sleepy') {
     for (const sx of [-1, 1]) {
       const cx = sx*eyeX;
       tube([[-0.14,-0.06],[0,0],[0.14,0.06]].map(([dx,dy]) =>
-        [cx+dx, eyeY+dy, faceZ(cx+dx, eyeY+dy)]), 0.034, BLACK);
+        [cx+dx*eS, eyeY+dy*eS, faceZ(cx+dx*eS, eyeY+dy*eS)]), 0.034, BLACK);
     }
-    wMouth();
-  } else { // wink / cry: > <
+    if (s.species !== 'chick') wMouth();
+  } else {
     for (const sx of [-1, 1]) {
       const cx = sx*eyeX;
-      tube([[cx-sx*0.16, eyeY+0.13, faceZ(cx-sx*0.16, eyeY+0.13)],
-            [cx+sx*0.14, eyeY, faceZ(cx+sx*0.14, eyeY)],
-            [cx-sx*0.16, eyeY-0.13, faceZ(cx-sx*0.16, eyeY-0.13)]], 0.038, BLACK);
+      tube([[cx-sx*0.16*eS, eyeY+0.13*eS, faceZ(cx-sx*0.16*eS, eyeY+0.13*eS)],
+            [cx+sx*0.14*eS, eyeY, faceZ(cx+sx*0.14*eS, eyeY)],
+            [cx-sx*0.16*eS, eyeY-0.13*eS, faceZ(cx-sx*0.16*eS, eyeY-0.13*eS)]], 0.038, BLACK);
     }
-    if (s.face === 'wink') {
-      ellip(0.17, 0.20, 0.07, BLACK, 0, 1.88, faceZ(0, 1.88)-0.03);
-      ellip(0.10, 0.08, 0.05, '#ff9fb0', 0, 1.80, faceZ(0, 1.80)+0.02);
-    } else {
-      const mouth = add(new THREE.TorusGeometry(0.14, 0.035, 8, 20), BLACK,
-        0, 1.90, faceZ(0, 1.90));
-      mouth.scale.y = 1.25;
-      for (const sx of [-1, 1])
-        tube([[sx*0.78, 2.18, 0.62],[sx*0.84, 1.90, 0.60],[sx*0.82, 1.66, 0.52]],
-          0.045, '#bfe6f7');
+    if (s.species !== 'chick') {
+      if (s.face === 'wink') {
+        ellip(0.17*mS, 0.20*mS, 0.07, BLACK, 0, mouthY-0.06, mouthZ(0, mouthY)-0.03);
+        ellip(0.10*mS, 0.08*mS, 0.05, '#ff9fb0', 0, mouthY-0.14, mouthZ(0, mouthY)+0.02);
+      } else {
+        const mouth = add(new THREE.TorusGeometry(0.14*mS, 0.035, 8, 20), BLACK,
+          0, mouthY-0.04, mouthZ(0, mouthY));
+        mouth.scale.y = 1.25;
+        for (const sx of [-1, 1])
+          tube([[sx*0.78, 2.22+s.eyeY, 0.62],[sx*0.84, 1.94, 0.60],[sx*0.82, 1.70, 0.52]],
+            0.045, '#bfe6f7');
+      }
     }
   }
-  if (s.whiskers) for (const sx of [-1, 1]) for (const wy of [2.06, 1.90])
-    tube([[sx*0.74, wy, faceZ(sx*0.74, wy)], [sx*1.18, wy+0.02, 0.42]], 0.019, BLACK);
+  if (s.species === 'chick') { // beak instead of a mouth
+    const beak = add(new THREE.ConeGeometry(0.20*mS, 0.42*mS, Math.max(6, seg>>1)),
+      '#f59e4c', 0, mouthY+0.02, 0.92, Math.PI/2, 0, 0);
+    beak.scale.set(1.15, 1, 0.62);
+  }
+  if (s.whiskers) for (const sx of [-1, 1]) for (const wy of [2.10, 1.94])
+    tube([[sx*0.74, wy+s.eyeY*0.5, faceZ(sx*0.74, wy)], [sx*1.18, wy+0.02, 0.42]], 0.019, BLACK);
   if (s.blush) for (const sx of [-1, 1])
-    ellip(0.16, 0.09, 0.06, '#ffb9c4', sx*0.78*hs, 1.96, 0.68, 0, sx*0.55);
+    ellip(0.16, 0.09, 0.06, '#ffb9c4', sx*0.78*hs, 2.02+s.eyeY*0.5, 0.68, 0, sx*0.55);
 
-  // accessories
-  const clover = (cx, cy, cz, scale, stemTo) => {
-    const shape = new THREE.Shape();
-    const pts = [[0,0],[.16,.04],[.28,.14],[.34,.30],[.31,.45],[.20,.55],[.08,.56],
-      [0,.47],[-.08,.56],[-.20,.55],[-.31,.45],[-.34,.30],[-.28,.14],[-.16,.04]];
-    shape.moveTo(pts[0][0]*scale, pts[0][1]*scale);
-    for (const [x, y] of pts.slice(1)) shape.lineTo(x*scale, y*scale);
-    const geo = new THREE.ExtrudeGeometry(shape,
-      {depth:0.07, bevelEnabled:false, curveSegments:4});
-    for (const ang of [45, 135, 225, 315]) {
-      const a = ang*Math.PI/180;
-      const leaf = add(geo, s.accentColor,
-        cx+Math.sin(a)*0.04*scale, cy+Math.cos(a)*0.04*scale, cz, 0, 0, -a);
-      leaf.geometry = geo;
+  // held items
+  if (s.accessory === 'flower') {
+    tube([[1.16,1.72,0.34],[1.30,2.10,0.40],[1.42,2.48,0.42]], 0.035, '#6aa860');
+    ellip(0.16, 0.08, 0.05, '#7fbc72', 1.22, 2.02, 0.44, 0.7);
+    for (let i = 0; i < 6; i++) {
+      const a = i/6*Math.PI*2;
+      ellip(0.17, 0.23, 0.07, s.accentColor,
+        1.46+Math.cos(a)*0.24, 2.72+Math.sin(a)*0.24, 0.44, -a+Math.PI/2);
     }
-    tube([[cx, cy-0.06*scale, cz-0.02],
-          [(cx+stemTo[0])/2+0.06, (cy+stemTo[1])/2, cz],
-          stemTo], 0.035*scale, '#6aa860');
-  };
-  if (s.accessory === 'cloverBig') clover(-1.74, 2.04, 0.42, 1.82, [-0.84, 1.02, 0.36]);
-  if (s.accessory === 'cloverSmall') clover(1.58, 2.74, 0.42, 0.82, [1.14, 1.98, 0.38]);
-  if (s.accessory === 'collar') {
-    add(new THREE.TorusGeometry(0.62, 0.10, 9, 36), s.accentColor,
-      0, 1.36, 0.04, Math.PI/2);
-    add(new THREE.BoxGeometry(0.22, 0.17, 0.06), '#8a5a52', 0.20, 1.34, 0.62);
-    add(new THREE.BoxGeometry(0.13, 0.09, 0.03), '#f3e2c7', 0.20, 1.34, 0.66);
+    ellip(0.16, 0.16, 0.10, '#ffd94d', 1.46, 2.72, 0.50);
   }
-  if (s.accessory === 'beanie') {
-    const cap = add(new THREE.SphereGeometry(1.17*hs, seg, rings, 0, Math.PI*2, 0, 1.28),
-      s.accentColor, 0, 2.30, -0.03);
-    cap.scale.y = 0.96;
-    add(new THREE.TorusGeometry(1.10*hs, 0.15, 9, 40), s.accentColor,
-      0, 2.30+1.17*hs*Math.cos(1.28)*0.96, -0.03, Math.PI/2);
+  if (s.accessory === 'hammer') { // piko-piko hammer
+    cylBetween([1.10,1.78,0.36], [1.52,2.52,0.42], 0.07, '#f7d774');
+    const head = cylBetween([1.16,2.78,0.44], [1.96,2.52,0.44], 0.30, s.accentColor);
+    head.geometry = new THREE.CylinderGeometry(0.30, 0.30,
+      Math.hypot(0.8, 0.26), Math.max(8, seg>>1));
+    ellip(0.30, 0.30, 0.30, '#ffd94d', 1.16, 2.78, 0.44);
+    ellip(0.30, 0.30, 0.30, '#ffd94d', 1.96, 2.52, 0.44);
   }
-  if (s.accessory === 'guitar') {
-    add(new THREE.TorusGeometry(1.26*hs, 0.052, 8, 40, Math.PI), s.accentColor,
-      0, 2.18, 0);
-    for (const sx of [-1, 1]) {
-      ellip(0.19, 0.35, 0.35, s.accentColor, sx*1.16*hs, 2.26, 0);
-      ellip(0.15, 0.28, 0.28, '#c9efc9', sx*1.08*hs, 2.26, 0.10);
-    }
+  if (s.accessory === 'redBass' || s.accessory === 'whiteGuitar') {
+    const bass = s.accessory === 'redBass';
+    const bodyColor = bass ? '#e5484d' : '#ffffff';
     const shape = new THREE.Shape();
-    const bp = [[-1.08,.20],[-.54,.47],[.22,.42],[.58,.08],[.26,-.32],
-                [-.20,-.74],[-.60,-.40],[-.98,-.18]];
+    const bp = bass
+      ? [[-0.95,.28],[-.45,.52],[.28,.42],[.55,.05],[.28,-.38],[-.18,-.72],[-.62,-.42],[-.92,-.05]]
+      : [[-1.08,.20],[-.54,.47],[.22,.42],[.58,.08],[.26,-.32],[-.20,-.74],[-.60,-.40],[-.98,-.18]];
     shape.moveTo(bp[0][0], bp[0][1]);
     for (const [x, y] of bp.slice(1)) shape.lineTo(x, y);
     add(new THREE.ExtrudeGeometry(shape, {depth:0.17, bevelEnabled:false}),
-      s.accentColor, -0.28, 0.84, 0.50, 0, 0, -0.10);
-    add(new THREE.BoxGeometry(1.18, 0.20, 0.11), '#a8e6ab', 0.74, 1.18, 0.58, 0, 0, 0.40);
-    add(new THREE.BoxGeometry(0.34, 0.24, 0.11), s.accentColor, 1.38, 1.44, 0.58, 0, 0, 0.40);
-    for (const off of [-0.055, -0.018, 0.018, 0.055])
-      tube([[-0.62,0.96+off,0.70],[0.74,1.21+off,0.66],[1.44,1.48+off,0.64]],
+      bodyColor, -0.28, 0.84, 0.50, 0, 0, -0.10);
+    const neckLen = bass ? 1.55 : 1.18, neckAng = bass ? 0.46 : 0.40;
+    const neck = add(new THREE.BoxGeometry(neckLen, bass ? 0.15 : 0.20, 0.11),
+      bass ? '#7a4a35' : '#d9b48f', 0.74, 1.18, 0.58, 0, 0, neckAng);
+    const hx = 0.74 + Math.cos(neckAng)*neckLen*0.62;
+    const hy = 1.18 + Math.sin(neckAng)*neckLen*0.62;
+    add(new THREE.BoxGeometry(0.36, 0.24, 0.11), bodyColor, hx, hy, 0.58, 0, 0, neckAng);
+    const strings = bass ? [-0.045,-0.015,0.015,0.045] : [-0.055,-0.018,0.018,0.055];
+    for (const off of strings)
+      tube([[-0.62,0.96+off,0.70],[0.74,1.21+off,0.66],[hx+0.1,hy+off,0.64]],
         0.012, '#c9ccd4');
     for (const [px, py] of [[-0.12,1.00],[-0.44,0.86]])
-      add(new THREE.BoxGeometry(0.34, 0.09, 0.04), '#ffffff', px, py, 0.70, 0, 0, 0.40);
-    const star = new THREE.Shape();
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 ? 0.075 : 0.16, a = Math.PI/2 + i*Math.PI/5;
-      const x = r*Math.cos(a), y = r*Math.sin(a);
-      i ? star.lineTo(x, y) : star.moveTo(x, y);
+      add(new THREE.BoxGeometry(0.34, 0.09, 0.04), bass ? '#2f2f36' : '#d8d8de',
+        px, py, 0.70, 0, 0, neckAng);
+    if (!bass) {
+      const star = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 0.075 : 0.16, a = Math.PI/2 + i*Math.PI/5;
+        const x = r*Math.cos(a), y = r*Math.sin(a);
+        i ? star.lineTo(x, y) : star.moveTo(x, y);
+      }
+      add(new THREE.ExtrudeGeometry(star, {depth:0.04, bevelEnabled:false}),
+        '#f2c14e', -0.46, 0.56, 0.68, 0, 0, -0.17);
     }
-    add(new THREE.ExtrudeGeometry(star, {depth:0.04, bevelEnabled:false}),
-      '#ffffff', -0.46, 0.56, 0.68, 0, 0, -0.17);
   }
 
   model.rotation.z = s.tilt * Math.PI/180;
@@ -427,14 +530,18 @@ function build(){
 // ---------- UI ----------
 const FIELDS = ['species','face','accessory','pose','mainColor','subColor',
   'accentColor','bgColor','headSize','bodySize','earSize','poly','tilt',
+  'eyeGap','eyeY','eyeSize','mouthY','mouthSize',
   'belly','patch','whiskers','tail','blush','spin'];
+const SLIDERS = ['headSize','bodySize','earSize','poly','tilt',
+  'eyeGap','eyeY','eyeSize','mouthY','mouthSize'];
 function syncUI(){
   for (const f of FIELDS) {
     const el = $(f);
     if (el.type === 'checkbox') el.checked = !!state[f]; else el.value = state[f];
   }
-  for (const f of ['headSize','bodySize','earSize','poly','tilt'])
-    $(f+'Val').textContent = f === 'tilt' ? state[f]+'°' : state[f];
+  for (const f of SLIDERS)
+    $(f+'Val').textContent = f === 'tilt' ? state[f]+'°'
+      : (+state[f]).toFixed(f === 'poly' ? 0 : 2);
 }
 for (const f of FIELDS) $(f).addEventListener('input', e => {
   const el = e.target;
@@ -443,6 +550,10 @@ for (const f of FIELDS) $(f).addEventListener('input', e => {
   if (f !== 'spin') build();
   syncUI();
 });
+$('faceReset').onclick = () => {
+  Object.assign(state, {eyeGap:1, eyeY:0, eyeSize:1, mouthY:0, mouthSize:1});
+  syncUI(); build();
+};
 const presetBox = $('presets');
 for (const [label, preset] of Object.entries(PRESETS)) {
   const b = document.createElement('button');
@@ -451,24 +562,26 @@ for (const [label, preset] of Object.entries(PRESETS)) {
   presetBox.appendChild(b);
 }
 const PALETTES = [
-  ['#a9dfb2','#ffffff','#5da356'], ['#9fd3f2','#ffffff','#b07a72'],
-  ['#fdfbf7','#f7dc9f','#8fd694'], ['#f6c6d8','#ffffff','#e58bb1'],
-  ['#d9b48f','#fff3df','#a97c50'], ['#c9b8f2','#ffffff','#8b76d6'],
-  ['#ffd9a0','#ffffff','#e89b4e'], ['#a8e6e0','#ffffff','#4fb3a9']
+  ['#fdfbf7','#f6c6d8','#f28bb4'], ['#ffe58a','#fff6d8','#f28b82'],
+  ['#d9b48f','#fff3df','#f28bb4'], ['#8fd694','#fff3d6','#e5484d'],
+  ['#f6c6d8','#ffffff','#e58bb1'], ['#c9b8f2','#ffffff','#8b76d6'],
+  ['#9fd3f2','#ffffff','#f2c14e'], ['#fff6e8','#e8c39a','#f6a8c1']
 ];
 $('randomBtn').onclick = () => {
   const pick = a => a[Math.floor(Math.random()*a.length)];
   const [mainColor, subColor, accentColor] = pick(PALETTES);
   state = {...state, name:'ランダムの子',
-    species: pick(['frog','cat','bear','rabbit']),
+    species: pick(['cow','chick','cat','bear','sheep','goat','dino']),
     face: pick(['smile','dot','wink','sleepy']),
-    accessory: pick(['cloverBig','cloverSmall','guitar','collar','beanie','none']),
+    accessory: pick(['flower','redBass','whiteGuitar','hammer','none']),
     pose: pick(['down','up','oneUp']), mainColor, subColor, accentColor,
-    belly: Math.random() < 0.5, patch: Math.random() < 0.35,
-    whiskers: Math.random() < 0.4, tail: Math.random() < 0.5,
-    blush: false, tilt: 0,
+    belly: Math.random() < 0.5, patch: Math.random() < 0.4,
+    whiskers: Math.random() < 0.35, tail: Math.random() < 0.5,
+    blush: false, tilt: 0, eyeGap: 0.85+Math.random()*0.4,
+    eyeY: (Math.random()-0.5)*0.24, eyeSize: 0.85+Math.random()*0.5,
+    mouthY: (Math.random()-0.5)*0.2, mouthSize: 0.85+Math.random()*0.5,
     headSize: 0.95+Math.random()*0.25, earSize: 0.85+Math.random()*0.5};
-  if (state.accessory === 'cloverSmall') state.pose = 'oneUp';
+  if (state.accessory === 'flower' || state.accessory === 'hammer') state.pose = 'oneUp';
   syncUI(); build(); toast('新しい子ができたよ');
 };
 
