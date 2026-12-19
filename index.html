@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ローポリ工房｜ローポリモデルメーカー</title>
-<meta name="description" content="ブラウザでローポリのキャラクターモデルを作って、GLB・OBJ・PNGで保存できるサイト。">
+<title>かわいいモデル工房｜モデルメーカー</title>
+<meta name="description" content="ブラウザでかわいいキャラクターモデルを作って、GLB・OBJ・PNGで保存できるサイト。">
 <style>
   :root{--ink:#2f3a34;--muted:#718078;--mint:#8fd694;--mint-d:#4f9450;
     --cream:#fff8ec;--panel:#fff;--line:#e3eee4}
@@ -64,7 +64,7 @@
 <body>
 <header>
   <div>
-    <h1><span class="leaf">🍀</span> ローポリ工房</h1>
+    <h1><span class="leaf">🍀</span> かわいいモデル工房</h1>
     <div class="sub">牛・ひよこ・猫・クマ・羊・ヤギ・恐竜。顔パーツも自由に動かして、GLBで持ち帰ってね。</div>
   </div>
   <button id="randomBtn" class="primary">🎲 ランダムに作る</button>
@@ -127,11 +127,11 @@
     <div class="row"><label>持ち物の色</label><input type="color" id="accentColor"></div>
     <div class="row"><label>背景</label><input type="color" id="bgColor"></div>
 
-    <h2>大きさ・ポリゴン</h2>
+    <h2>大きさ・なめらかさ</h2>
     <div class="row"><label>頭の大きさ</label><input type="range" id="headSize" min="0.85" max="1.25" step="0.01"><span class="val" id="headSizeVal"></span></div>
     <div class="row"><label>体の大きさ</label><input type="range" id="bodySize" min="0.8" max="1.2" step="0.01"><span class="val" id="bodySizeVal"></span></div>
     <div class="row"><label>耳・角の大きさ</label><input type="range" id="earSize" min="0.7" max="1.45" step="0.01"><span class="val" id="earSizeVal"></span></div>
-    <div class="row"><label>ポリゴン数</label><input type="range" id="poly" min="6" max="24" step="2"><span class="val" id="polyVal"></span></div>
+    <div class="row"><label>なめらかさ</label><input type="range" id="poly" min="16" max="48" step="4"><span class="val" id="polyVal"></span></div>
     <div class="row"><label>体の傾き</label><input type="range" id="tilt" min="-30" max="30" step="1"><span class="val" id="tiltVal"></span></div>
 
     <h2>オプション</h2>
@@ -156,7 +156,7 @@
     <p class="note">GLBはBlenderやUnity、3Dビューアでそのまま開けます。作ったモデルは自由に使ってね。顔の段差とほっぺの盛り上がりは付けていません。</p>
   </aside>
 </main>
-<footer>ローポリ工房 — ブラウザだけで動く、小さなモデルメーカー。</footer>
+<footer>かわいいモデル工房 — ブラウザだけで動く、小さなモデルメーカー。</footer>
 <div id="toast"></div>
 
 <script type="module">
@@ -169,9 +169,9 @@ const $ = id => document.getElementById(id);
 const DEFAULTS = {
   name:'牛', species:'cow', face:'dot', accessory:'flower', pose:'oneUp',
   mainColor:'#fdfbf7', subColor:'#f6c6d8', accentColor:'#f28bb4', bgColor:'#f4fbf0',
-  headSize:1.05, bodySize:1, earSize:1, poly:16, tilt:0,
+  headSize:1.16, bodySize:0.92, earSize:1.05, poly:36, tilt:0,
   eyeGap:1, eyeY:0, eyeSize:1, mouthY:0, mouthSize:1,
-  belly:false, patch:true, whiskers:false, tail:true, blush:false, spin:false
+  belly:false, patch:true, whiskers:false, tail:true, blush:true, spin:false
 };
 const PRESETS = {
   '牛': {...DEFAULTS},
@@ -241,7 +241,7 @@ function build(){
   const seg = Math.round(s.poly), rings = Math.max(5, Math.round(seg*0.75));
   const mats = {};
   const mat = c => mats[c] ??= new THREE.MeshStandardMaterial(
-    {color:c, roughness:0.88, metalness:0, flatShading:true});
+    {color:c, roughness:0.55, metalness:0, flatShading:false});
   model = new THREE.Group();
   const add = (geo, color, x=0, y=0, z=0, rx=0, ry=0, rz=0) => {
     const m = new THREE.Mesh(geo, typeof color === 'string' ? mat(color) : color);
@@ -291,7 +291,7 @@ function build(){
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     return new THREE.MeshStandardMaterial(
-      {map:tex, roughness:0.88, metalness:0, flatShading:true});
+      {map:tex, roughness:0.55, metalness:0, flatShading:false});
   };
 
   const hs = s.headSize, bs = s.bodySize, es = s.earSize;
@@ -324,15 +324,15 @@ function build(){
     } else if (s.species === 'sheep' || s.species === 'goat') {
       ellip(0.20*bs, 0.30*bs, 0.24*bs, s.subColor, sx*0.36*bs, 0.28, 0.22);
     } else {
-      ellip(0.30*bs, 0.25*bs, 0.36*bs, s.mainColor, sx*0.39*bs, 0.24, 0.26);
+      ellip(0.34*bs, 0.28*bs, 0.40*bs, s.mainColor, sx*0.39*bs, 0.24, 0.26);
     }
     const up = s.pose === 'up' || (s.pose === 'oneUp' && sx > 0);
     const armColor = s.species === 'chick' ? '#f7d774' : s.mainColor;
     if (up) {
-      ellip(0.19, 0.55, 0.19, armColor, sx*0.90, 1.58, 0.22, sx*-0.72);
-      ellip(0.21, 0.22, 0.21, s.belly ? s.subColor : armColor, sx*1.28, 2.0, 0.26);
+      ellip(0.23, 0.52, 0.23, armColor, sx*0.90, 1.58, 0.22, sx*-0.72);
+      ellip(0.25, 0.25, 0.25, s.belly ? s.subColor : armColor, sx*1.28, 2.0, 0.26);
     } else {
-      ellip(0.23, 0.46, 0.23, armColor, sx*0.80*bs, 1.02, 0.10, sx*0.62);
+      ellip(0.27, 0.43, 0.27, armColor, sx*0.80*bs, 1.02, 0.10, sx*0.62);
     }
   }
   // tails
@@ -357,6 +357,9 @@ function build(){
   if (s.patch && s.species === 'cow') headBlobs.push(
     {u:0.115, v:0.17, ru:0.095, rv:0.24, color:'#3a3a40', seed:5.0},
     {u:0.45, v:0.34, ru:0.055, rv:0.14, color:'#3a3a40', seed:1.1});
+  if (s.blush) headBlobs.push(
+    {u:0.125, v:0.54, ru:0.055, rv:0.075, color:'#ffb9c4', oval:true},
+    {u:0.375, v:0.54, ru:0.055, rv:0.075, color:'#ffb9c4', oval:true});
   ellip(HR.x, HR.y, HR.z,
     headBlobs.length ? patternMat(headColor, headBlobs) : headColor,
     HC.x, HC.y, HC.z);
@@ -453,11 +456,14 @@ function build(){
   };
   if (s.face === 'smile') {
     for (const sx of [-1, 1])
-      arc(sx*eyeX, eyeY, 0.22*eS, Math.PI*0.10, Math.PI*0.90, 0.82, 0.040);
+      arc(sx*eyeX, eyeY, 0.23*eS, Math.PI*0.10, Math.PI*0.90, 0.82, 0.048);
     if (s.species !== 'chick') wMouth();
   } else if (s.face === 'dot') {
-    for (const sx of [-1, 1])
-      ellip(0.075*eS, 0.085*eS, 0.05, BLACK, sx*eyeX, eyeY, faceZ(sx*eyeX, eyeY)-0.02);
+    for (const sx of [-1, 1]) {
+      ellip(0.10*eS, 0.12*eS, 0.06, BLACK, sx*eyeX, eyeY, faceZ(sx*eyeX, eyeY)-0.02);
+      ellip(0.035*eS, 0.045*eS, 0.03, '#ffffff',
+        sx*eyeX+0.035*eS, eyeY+0.05*eS, faceZ(sx*eyeX, eyeY)+0.045);
+    }
     if (s.species !== 'chick') wMouth();
   } else if (s.face === 'sleepy') {
     for (const sx of [-1, 1]) {
@@ -494,8 +500,6 @@ function build(){
   }
   if (s.whiskers) for (const sx of [-1, 1]) for (const wy of [2.10, 1.94])
     tube([[sx*0.74, wy+s.eyeY*0.5, faceZ(sx*0.74, wy)], [sx*1.18, wy+0.02, 0.42]], 0.019, BLACK);
-  if (s.blush) for (const sx of [-1, 1])
-    ellip(0.16, 0.09, 0.06, '#ffb9c4', sx*0.78*hs, 2.02+s.eyeY*0.5, 0.68, 0, sx*0.55);
 
   // held items
   if (s.accessory === 'flower') {
@@ -561,7 +565,7 @@ function build(){
       ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
   });
   $('triChip').textContent = `三角形 ${Math.round(tris).toLocaleString()}`;
-  $('nameChip').textContent = s.name || 'ローポリの子';
+  $('nameChip').textContent = s.name || 'かわいい子';
 }
 
 // ---------- UI ----------
@@ -614,7 +618,7 @@ $('randomBtn').onclick = () => {
     pose: pick(['down','up','oneUp']), mainColor, subColor, accentColor,
     belly: Math.random() < 0.5, patch: Math.random() < 0.4,
     whiskers: Math.random() < 0.35, tail: Math.random() < 0.5,
-    blush: false, tilt: 0, eyeGap: 0.85+Math.random()*0.4,
+    blush: Math.random() < 0.7, tilt: 0, eyeGap: 0.85+Math.random()*0.4,
     eyeY: (Math.random()-0.5)*0.24, eyeSize: 0.85+Math.random()*0.5,
     mouthY: (Math.random()-0.5)*0.2, mouthSize: 0.85+Math.random()*0.5,
     headSize: 0.95+Math.random()*0.25, earSize: 0.85+Math.random()*0.5};
@@ -631,7 +635,7 @@ function download(blob, filename){
   a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-const fileBase = () => (state.name || 'lowpoly').replace(/[^\w\-ぁ-んァ-ヶ一-龠]/g, '_');
+const fileBase = () => (state.name || 'cute-model').replace(/[^\w\-ぁ-んァ-ヶ一-龠]/g, '_');
 $('dlGlb').onclick = () => new GLTFExporter().parse(model,
   r => { download(new Blob([r], {type:'model/gltf-binary'}), fileBase()+'.glb');
          toast('GLBを保存したよ'); },
